@@ -3,6 +3,7 @@ name: Build and ship to TestFlight
 on:
   push:
     branches: [main]
+    paths-ignore: ["web/**", ".github/workflows/pages.yml", "**.md"]
   workflow_dispatch:
   schedule:
     # TestFlight builds expire after 90 days. Rebuild on the 1st of every other month.

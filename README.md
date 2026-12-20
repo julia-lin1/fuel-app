@@ -1,5 +1,7 @@
 # Fuel
 
+**Use it now, free:** open **https://julia-lin1.github.io/fuel-app/** in Safari → Share → **Add to Home Screen**. Setup steps are in [web/README.md](web/README.md). The native iPhone app below needs the $99 Apple Developer Program.
+
 A personal iPhone app: log food, sync recovery from Oura, compare calories eaten with calories burned, and get a plan for the rest of the day toward your goal. It's installed through TestFlight and never published to the App Store.
 
 **First time? Follow [SETUP.md](SETUP.md).**

@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ff4a1c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Fuel">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>Fuel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Sofia+Sans+Condensed:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#120d0b);--ink:light-dark(#111111,#f4efec);--mute:light-dark(#5d5d5d,#b3a9a4);--line:light-dark(#e6e2df,#2e2522);--card:light-dark(#f6f3f1,#1d1613);--acc:#ff4a1c;--acc2:light-dark(#d93a10,#ff6a40);--ok:light-dark(#0b7a46,#4fd18b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-weight:800;line-height:1.05;margin:0}
+h2{font-size:clamp(28px,6vw,40px)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;border:0;border-radius:10px;padding:0 16px;font-weight:600;cursor:pointer;background:var(--ink);color:var(--bg)}
+button.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+button.acc{background:var(--acc);color:#fff}
+button:disabled{opacity:.5;cursor:wait}
+input,select{min-height:44px;border:1.5px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);width:100%}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+label{font-size:14px;color:var(--mute);display:grid;gap:4px}
+.note{font-size:13px;color:var(--mute)}
+section{padding:40px 0;border-top:1px solid var(--line)}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--acc);color:#fff;padding-top:env(safe-area-inset-top)}
+body{padding-bottom:env(safe-area-inset-bottom)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:14px;flex-wrap:wrap}
+.top h1{font-size:22px;letter-spacing:.01em}
+.daynav{display:flex;align-items:center;gap:6px}
+.daynav button{background:rgba(0,0,0,.18);color:#fff;padding:0 14px}
+.daynav span{font-weight:600;min-width:7.5em;text-align:center}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;padding:26px 0 34px;align-items:end}
+.hero .lbl{font-size:15px;font-weight:600;opacity:.9}
+.hero .big{font-size:clamp(84px,22vw,176px);letter-spacing:-.01em}
+.hero .sub{font-size:17px;max-width:34em}
+.bars{display:grid;gap:14px}
+.bar .row{display:flex;justify-content:space-between;font-weight:600;font-size:15px}
+.bar .track{height:26px;background:rgba(0,0,0,.2);border-radius:6px;overflow:hidden;margin-top:4px}
+.bar .fill{height:100%;background:#fff;width:0;transition:width .5s}
+.bar.burn .fill{background:#111}
+.netline{font-size:15px;font-weight:600;padding-top:4px}
+@media(max-width:720px){.hero{grid-template-columns:minmax(0,1fr);gap:20px}}
+.links{display:flex;gap:6px;padding:10px 0 14px;overflow-x:auto}
+.links a{flex:none;color:#fff;text-decoration:none;font-weight:600;font-size:14px;padding:8px 12px;border-radius:999px;background:rgba(0,0,0,.18)}
+.status{background:var(--ink);color:var(--bg);font-size:14px;padding:8px 0}
+.status:has(#status:empty){display:none}
+</style>
+<header>
+ <div class="wrap">
+  <div class="top"><h1>Fuel and recovery</h1>
+   <div class="daynav"><button id="prev" aria-label="Previous day">&#8592;</button><span id="dayLbl">Today</span><button id="next" aria-label="Next day">&#8594;</button></div>
+  </div>
+  <div class="hero">
+   <div>
+    <div class="lbl" id="leftLbl">Left to eat today</div>
+    <div class="big" id="leftNum">—</div>
+    <div class="sub" id="leftSub">Set your goals below to get a daily calorie target.</div>
+   </div>
+   <div class="bars">
+    <div class="bar"><div class="row"><span>Eaten</span><span id="eatenTxt">0 kcal</span></div><div class="track"><div class="fill" id="eatenBar"></div></div></div>
+    <div class="bar burn"><div class="row"><span>Burned</span><span id="burnTxt">—</span></div><div class="track"><div class="fill" id="burnBar"></div></div></div>
+    <div class="netline" id="netTxt"></div>
+   </div>
+  </div>
+  <nav class="links"><a href="#recovery">Recovery</a><a href="#food">Food</a><a href="#workouts">Workouts</a><a href="#coach">Coach</a><a href="#week">Week</a><a href="#goals">Goals</a><a href="#settings">Settings</a></nav>
+ </div>
+ <div class="status"><div class="wrap" id="status"></div></div>
+</header>
+
+<style>
+.ohead{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:720px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tile{background:var(--card);border-radius:14px;padding:16px}
+.tile .k{font-size:14px;color:var(--mute);font-weight:600}
+.tile .v{font-family:"Sofia Sans Condensed",sans-serif;font-weight:800;font-size:48px;line-height:1}
+.tile .d{font-size:14px;color:var(--mute);margin-top:4px}
+.meter{height:6px;background:var(--line);border-radius:3px;margin-top:10px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--acc)}
+.manual{display:none;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:14px;align-items:end}
+.manual.on{display:grid}
+.err{color:var(--acc2);font-size:14px;margin-top:10px}
+</style>
+<section id="recovery"><div class="wrap">
+ <div class="ohead"><div><h2>Recovery</h2><div class="note" id="ouraFresh">From your Oura ring</div></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="ghost" id="manualBtn">Enter by hand</button><button class="acc" id="syncBtn">Sync Oura</button></div></div>
+ <div class="tiles">
+  <div class="tile"><div class="k">Sleep score</div><div class="v" id="tSleep">—</div><div class="meter"><i id="mSleep" style="width:0"></i></div><div class="d" id="dSleep">&nbsp;</div></div>
+  <div class="tile"><div class="k">Readiness</div><div class="v" id="tReady">—</div><div class="meter"><i id="mReady" style="width:0"></i></div><div class="d" id="dReady">&nbsp;</div></div>
+  <div class="tile"><div class="k">Stress</div><div class="v" id="tStress">—</div><div class="d" id="dStress">&nbsp;</div></div>
+  <div class="tile"><div class="k">Steps</div><div class="v" id="tSteps">—</div><div class="d" id="dSteps">&nbsp;</div></div>
+ </div>
+ <div id="ouraErr" class="err"></div>
+ <form class="manual" id="manualForm">
+  <label>Sleep score<input id="mfSleep" type="number" inputmode="numeric" min="0" max="100"></label>
+  <label>Readiness<input id="mfReady" type="number" inputmode="numeric" min="0" max="100"></label>
+  <label>High-stress minutes<input id="mfStress" type="number" inputmode="numeric" min="0"></label>
+  <label>Steps<input id="mfSteps" type="number" inputmode="numeric" min="0"></label>
+  <label>Total calories burned<input id="mfTotal" type="number" inputmode="numeric" min="0"></label>
+  <button type="submit">Save</button>
+ </form>
+</div></section>
+
+<style>
+.add{display:grid;grid-template-columns:minmax(0,1fr) 110px auto;gap:8px}
+@media(max-width:600px){.add{grid-template-columns:minmax(0,1fr) 90px}.add button{grid-column:1/-1}}
+.macros{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0}
+.macros div{border-top:4px solid var(--ink);padding-top:6px}
+.macros div:first-child{border-color:var(--acc)}
+.macros b{display:block;font-family:"Sofia Sans Condensed",sans-serif;font-size:30px;line-height:1.1}
+.macros span{font-size:13px;color:var(--mute)}
+ul.list{list-style:none;margin:0;padding:0}
+ul.list li{display:grid;grid-template-columns:minmax(0,1fr) auto 44px;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+ul.list .n{font-weight:600}
+ul.list .m{font-size:13px;color:var(--mute)}
+ul.list .kc{font-weight:700}
+ul.list button{background:transparent;color:var(--mute);padding:0;font-size:22px}
+.empty{color:var(--mute);padding:14px 0}
+</style>
+<section id="food"><div class="wrap">
+ <div class="ohead"><h2>Food</h2><div class="note">Describe a meal and get an estimate, or type the calories yourself.</div></div>
+ <form class="add" id="foodForm">
+  <input id="foodTxt" placeholder="2 eggs, toast with butter, latte" aria-label="What you ate" autocomplete="off">
+  <input id="foodKcal" type="number" inputmode="numeric" placeholder="kcal" aria-label="Calories, optional">
+  <button type="submit" id="foodBtn" class="acc">Add</button>
+ </form>
+ <div class="macros">
+  <div><b id="mKcal">0</b><span>kcal</span></div>
+  <div><b id="mP">0g</b><span id="mPt">protein</span></div>
+  <div><b id="mC">0g</b><span>carbs</span></div>
+  <div><b id="mF">0g</b><span>fat</span></div>
+ </div>
+ <ul class="list" id="foodList"></ul>
+</div></section>
+
+<style>
+.wadd{display:grid;grid-template-columns:minmax(0,1fr) 100px 100px auto;gap:8px}
+@media(max-width:600px){.wadd{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.wadd input:first-child,.wadd button{grid-column:1/-1}}
+.src{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--card);margin-left:6px}
+</style>
+<section id="workouts"><div class="wrap">
+ <div class="ohead"><h2>Workouts</h2><div class="note">Oura workouts are already in your burned total. Ones you add here are added on top.</div></div>
+ <form class="wadd" id="woForm">
+  <input id="woName" placeholder="Lower body lifting" aria-label="Workout" autocomplete="off">
+  <input id="woMin" type="number" inputmode="numeric" placeholder="min" aria-label="Minutes">
+  <input id="woKcal" type="number" inputmode="numeric" placeholder="kcal" aria-label="Calories">
+  <button type="submit">Add</button>
+ </form>
+ <ul class="list" id="woList" style="margin-top:12px"></ul>
+</div></section>
+
+<style>
+.coachbox{background:var(--ink);color:var(--bg);border-radius:16px;padding:22px}
+.coachbox h3{font-family:"Sofia Sans Condensed",sans-serif;font-size:30px;line-height:1.1;margin:0 0 12px}
+.coachbox ol{margin:0;padding-left:1.3em;display:grid;gap:10px}
+.coachbox li b{display:block}
+.coachbox .note{color:inherit;opacity:.7;margin-top:14px}
+</style>
+<section id="coach"><div class="wrap">
+ <div class="ohead"><h2>What to do next</h2><button class="acc" id="coachBtn">Get today's plan</button></div>
+ <div class="coachbox" id="coachBox"><h3 id="coachHead">Your plan shows up here</h3><ol id="coachList"><li>Log what you've eaten and sync Oura, then tap the button. The coach looks at your intake, burn, sleep, readiness, stress and goal, and tells you what to eat and how hard to train for the rest of the day.</li></ol><div class="note" id="coachNote">Guidance only, not medical advice.</div></div>
+</div></section>
+
+<style>
+.week{display:grid;gap:10px}
+.wk{display:grid;grid-template-columns:3.2em minmax(0,1fr) 5.5em;gap:10px;align-items:center;font-size:14px}
+.wk .bb{display:grid;gap:3px}
+.wk .bb i{display:block;height:10px;border-radius:3px;background:var(--acc)}
+.wk .bb i+i{background:var(--ink)}
+.wk .r{text-align:right;font-weight:600}
+.legend{display:flex;gap:16px;font-size:13px;color:var(--mute);margin-bottom:10px}
+.legend i{display:inline-block;width:12px;height:10px;border-radius:2px;background:var(--acc);margin-right:6px}
+.legend span+span i{background:var(--ink)}
+</style>
+<section id="week"><div class="wrap">
+ <div class="ohead"><h2 id="weekHead">Last 7 days</h2></div>
+ <div class="legend"><span><i></i>Eaten</span><span><i></i>Burned</span></div>
+ <div class="week" id="weekRows"></div>
+</div></section>
+
+<style>
+.gform{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;align-items:end}
+.targets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:22px}
+.targets div{background:var(--card);border-radius:14px;padding:14px}
+.targets b{display:block;font-family:"Sofia Sans Condensed",sans-serif;font-size:36px;line-height:1.05}
+.targets span{font-size:13px;color:var(--mute)}
+@media(max-width:600px){.targets{grid-template-columns:minmax(0,1fr)}}
+footer{padding:30px 0 60px;font-size:13px;color:var(--mute)}
+</style>
+<section id="goals"><div class="wrap">
+ <div class="ohead"><h2>Goals</h2><div class="note">Used to work out your daily targets.</div></div>
+ <form class="gform" id="goalForm">
+  <label>Goal<select id="gType"><option value="lose">Lose fat</option><option value="recomp">Recomp: lose fat, build muscle</option><option value="maintain">Maintain</option><option value="gain">Build muscle</option></select></label>
+  <label>Pace<select id="gPace"><option value="0.5">Gentle (0.5 lb/wk)</option><option value="1" selected>Steady (1 lb/wk)</option><option value="1.5">Fast (1.5 lb/wk)</option></select></label>
+  <label>Sex<select id="gSex"><option value="f">Female</option><option value="m">Male</option></select></label>
+  <label>Age<input id="gAge" type="number" inputmode="numeric" min="14" max="99"></label>
+  <label>Height (in)<input id="gHt" type="number" inputmode="decimal" min="48" max="90"></label>
+  <label>Weight (lb)<input id="gWt" type="number" inputmode="decimal" min="70" max="500"></label>
+  <label>Goal weight (lb)<input id="gGoalWt" type="number" inputmode="decimal" min="70" max="500"></label>
+  <label>Workouts / week<input id="gDays" type="number" inputmode="numeric" min="0" max="14" value="4"></label>
+  <label>Other goals<input id="gNote" placeholder="e.g. hip thrust 100 lb" autocomplete="off"></label>
+  <button type="submit">Save goals</button>
+ </form>
+ <div class="targets">
+  <div><b id="tgKcal">—</b><span>Daily calorie target</span></div>
+  <div><b id="tgProt">—</b><span>Daily protein target</span></div>
+  <div><b id="tgEta">—</b><span id="tgEtaL">To goal weight</span></div>
+ </div>
+ <p class="note" id="tgNoteP">Targets use the Mifflin-St Jeor resting estimate times an activity factor. Calorie targets never go below 1,200 kcal.</p>
+</div></section>
+
+<style>
+.conn{display:grid;gap:14px;max-width:640px}
+.conn .rowb{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.conn .ok{color:var(--ok);font-weight:600}
+.conn details{background:var(--card);border-radius:12px;padding:12px 14px}
+.conn summary{font-weight:600;cursor:pointer;min-height:24px}
+#pasteBox{display:none}
+#codeView{position:fixed;inset:0;z-index:60;background:var(--acc);color:#fff;display:none;place-items:center;padding:24px;text-align:center}
+#codeView.on{display:grid}
+#codeView h2{font-size:44px}
+#codeView textarea{width:100%;max-width:520px;height:120px;border-radius:10px;border:0;padding:10px;font:14px ui-monospace,monospace;margin:16px 0}
+#codeView button{background:#111;color:#fff}
+</style>
+<section id="settings"><div class="wrap">
+ <div class="ohead"><h2>Settings</h2><div class="note">Everything here stays on this phone.</div></div>
+ <div class="conn">
+  <label>Oura client ID<input id="ouraId" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="From your Oura API application"></label>
+  <div class="rowb"><button class="acc" id="ouraConnect">Connect Oura</button><button class="ghost" id="ouraDisconnect" hidden>Disconnect</button><span id="ouraState" class="note"></span></div>
+  <div class="note">Redirect URI to put in your Oura app: <b id="redirUri"></b></div>
+  <div id="pasteBox"><label>Paste Oura code<input id="ouraPaste" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste the code you copied"></label><button id="ouraPasteBtn" style="margin-top:8px">Use code</button></div>
+  <button class="ghost" id="showPaste" type="button">I have a code to paste</button>
+  <label>Anthropic API key (optional, for estimates and coach)<input id="aiKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="sk-ant-…"></label>
+  <div class="rowb"><button id="aiSave">Save key</button><button class="ghost" id="aiRemove" hidden>Remove key</button><span id="aiState" class="note"></span></div>
+  <details><summary>Back up or move your log</summary>
+   <p class="note">Your log lives only on this phone. Copy a backup now and then (paste it into a note), and paste it back to restore.</p>
+   <div class="rowb"><button class="ghost" id="exportBtn">Copy backup</button><button class="ghost" id="importBtn">Restore from backup</button></div>
+   <textarea id="backupTxt" style="width:100%;height:110px;margin-top:10px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:8px;font:13px ui-monospace,monospace" placeholder="Backup text appears here, or paste one to restore" aria-label="Backup text"></textarea>
+  </details>
+  <p class="note" id="installHint"></p>
+ </div>
+</div></section>
+<div id="codeView" role="dialog" aria-modal="true" aria-labelledby="cvH"><div>
+ <h2 id="cvH">Almost there</h2>
+ <p>Oura signed you in, but this opened outside the Fuel app. Copy this code, open Fuel from your home screen, go to Settings, and paste it.</p>
+ <textarea id="cvCode" readonly aria-label="Oura code"></textarea><br>
+ <button id="cvCopy">Copy code</button>
+</div></div>
+<footer><div class="wrap" id="saveNote">Loading your log…</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,"0");
+const ymd=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const parseDay=s=>{const[a,b,c]=s.split("-").map(Number);return new Date(a,b-1,c)};
+const addDays=(s,n)=>{const d=parseDay(s);d.setDate(d.getDate()+n);return ymd(d)};
+const fmt=n=>n==null||isNaN(n)?"—":Math.round(n).toLocaleString();
+const num=v=>{const n=parseFloat(v);return isNaN(n)?null:n};
+const uid=()=>Math.random().toString(36).slice(2,10);
+
+let day=ymd(new Date());
+let profile={};
+const days={};
+
+
+function blank(){return{foods:[],workouts:[],oura:{}}}
+function cur(){return days[day]||(days[day]=blank())}
+function status(t){$("status").textContent=t||""}
+
+/* ---------- targets ---------- */
+function bmr(p){if(!p.wt||!p.ht||!p.age)return null;const kg=p.wt*0.4536,cm=p.ht*2.54;return 10*kg+6.25*cm-5*p.age+(p.sex==="m"?5:-161)}
+function targets(p){
+ const b=bmr(p);if(!b)return null;
+ const d=p.days??4,f=d>=6?1.55:d>=3?1.45:d>=1?1.375:1.2;
+ const tdee=b*f;const pace=+(p.pace||1);
+ let adj=0;if(p.type==="lose")adj=-500*pace;else if(p.type==="recomp")adj=-250;else if(p.type==="gain")adj=250;
+ const floor=1200;let kcal=Math.max(floor,tdee+adj);
+ const protLb=p.type==="maintain"?0.7:0.85;const ref=p.goalWt&&p.type!=="gain"?Math.min(p.wt,Math.max(p.goalWt,p.wt*0.85)):p.wt;
+ const prot=ref*protLb;
+ let eta=null;if(p.goalWt&&p.wt){const diff=Math.abs(p.wt-p.goalWt);const rate=p.type==="lose"?pace:p.type==="recomp"?0.5:p.type==="gain"?0.5:0;if(rate&&diff>0.5)eta=Math.ceil(diff/rate)}
+ return{bmr:b,tdee,kcal,prot,eta};
+}
+
+/* ---------- burn ---------- */
+function burned(dd){
+ const o=dd.oura||{};const extra=dd.workouts.filter(w=>w.src!=="oura").reduce((s,w)=>s+(+w.kcal||0),0);
+ if(o.totalCal)return{v:o.totalCal+extra,how:"Oura total"+(extra?" + your workouts":"")};
+ const b=bmr(profile);
+ if(b){const isToday=day===ymd(new Date());const now=new Date();const frac=isToday?(now.getHours()*60+now.getMinutes())/1440:1;
+  const v=b*frac+(o.activeCal||0)+extra;return{v,how:"estimated: resting burn"+(isToday?" so far":"")+(o.activeCal?" + Oura active":"")+(extra?" + workouts":"")}}
+ if(o.activeCal||extra)return{v:(o.activeCal||0)+extra,how:"active calories only"};
+ return{v:null,how:""};
+}
+const sum=(arr,k)=>arr.reduce((s,x)=>s+(+x[k]||0),0);
+
+/* ---------- render ---------- */
+function render(){
+ const dd=cur();const t=targets(profile);const today=ymd(new Date());
+ const d=parseDay(day);
+ $("dayLbl").textContent=day===today?"Today":day===addDays(today,-1)?"Yesterday":d.toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"});
+ $("next").disabled=day>=today;
+ const eaten=sum(dd.foods,"kcal");const b=burned(dd);
+ $("leftLbl").textContent=day===today?"Left to eat today":"Left to eat that day";
+ if(t){const left=t.kcal-eaten;$("leftNum").textContent=left>=0?fmt(left):"+"+fmt(-left);
+  $("leftSub").textContent=left>=0?`of your ${fmt(t.kcal)} kcal target. Protein so far ${fmt(sum(dd.foods,"p"))} of ${fmt(t.prot)} g.`:`over your ${fmt(t.kcal)} kcal target. Protein ${fmt(sum(dd.foods,"p"))} of ${fmt(t.prot)} g.`}
+ else{$("leftNum").textContent=fmt(eaten);$("leftLbl").textContent="Eaten";$("leftSub").textContent="Set your goals below to get a daily calorie target."}
+ const max=Math.max(eaten,b.v||0,t?t.kcal:0,1);
+ $("eatenTxt").textContent=fmt(eaten)+" kcal";$("eatenBar").style.width=(eaten/max*100)+"%";
+ $("burnTxt").textContent=b.v==null?"Sync Oura or set goals":fmt(b.v)+" kcal";$("burnBar").style.width=((b.v||0)/max*100)+"%";
+ if(b.v!=null){const net=eaten-b.v;$("netTxt").textContent=(net<=0?`${fmt(-net)} kcal deficit`:`${fmt(net)} kcal surplus`)+` · burn ${b.how}`}else $("netTxt").textContent="";
+ /* oura */
+ const o=dd.oura||{};
+ $("tSleep").textContent=fmt(o.sleepScore);$("mSleep").style.width=(o.sleepScore||0)+"%";$("dSleep").textContent=o.sleepScore==null?"\u00a0":o.sleepScore>=85?"Optimal":o.sleepScore>=70?"Good":"Pay attention";
+ $("tReady").textContent=fmt(o.readiness);$("mReady").style.width=(o.readiness||0)+"%";$("dReady").textContent=o.readiness==null?"\u00a0":o.readiness>=85?"Ready to push":o.readiness>=70?"Train normally":"Go easy today";
+ $("tStress").textContent=o.stressHighMin==null?(o.stressSummary?o.stressSummary:"—"):fmt(o.stressHighMin)+"m";
+ $("tStress").style.fontSize=o.stressHighMin==null&&o.stressSummary?"32px":"";
+ $("dStress").textContent=o.stressHighMin!=null?("high stress"+(o.stressSummary?" · "+o.stressSummary:"")+(o.recoveryMin!=null?" · "+fmt(o.recoveryMin)+"m restored":"")):"\u00a0";
+ $("tSteps").textContent=o.steps==null?"—":o.steps>=10000?(o.steps/1000).toFixed(1)+"k":fmt(o.steps);
+ $("dSteps").textContent=o.activeCal!=null?fmt(o.activeCal)+" active kcal":"\u00a0";
+ $("ouraFresh").textContent=o.syncedAt?"Synced "+new Date(o.syncedAt).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})+(o.manual?" · edited by hand":""):o.manual?"Entered by hand":"From your Oura ring";
+ /* food */
+ $("mKcal").textContent=fmt(eaten);$("mP").textContent=fmt(sum(dd.foods,"p"))+"g";$("mC").textContent=fmt(sum(dd.foods,"c"))+"g";$("mF").textContent=fmt(sum(dd.foods,"f"))+"g";
+ $("mPt").textContent=t?`protein of ${fmt(t.prot)}g`:"protein";
+ const fl=$("foodList");fl.replaceChildren();
+ if(!dd.foods.length){const li=document.createElement("li");li.className="empty";li.style.display="block";li.textContent="Nothing logged yet.";fl.append(li)}
+ dd.foods.forEach(f=>fl.append(row(f.name,f.p!=null?`${fmt(f.p)}p · ${fmt(f.c)}c · ${fmt(f.f)}f${f.est?" · estimated":""}`:"",fmt(f.kcal)+" kcal",()=>{dd.foods=dd.foods.filter(x=>x.id!==f.id);save(day);render()})));
+ /* workouts */
+ const wl=$("woList");wl.replaceChildren();
+ if(!dd.workouts.length){const li=document.createElement("li");li.className="empty";li.style.display="block";li.textContent="No workouts yet. Sync Oura or add one.";wl.append(li)}
+ dd.workouts.forEach(w=>{const li=row(w.name,(w.min?fmt(w.min)+" min":""),w.kcal?fmt(w.kcal)+" kcal":"",()=>{dd.workouts=dd.workouts.filter(x=>x.id!==w.id);save(day);render()});
+  const tag=document.createElement("span");tag.className="src";tag.textContent=w.src==="oura"?"Oura":"Added";li.querySelector(".n").append(tag);wl.append(li)});
+ /* week */
+ const wr=$("weekRows");wr.replaceChildren();const rows=[];
+ for(let i=6;i>=0;i--){const k=addDays(day,-i);const x=days[k]||blank();const e=sum(x.foods,"kcal");const has=x.foods.length||x.workouts.length||x.oura.totalCal||x.oura.activeCal;const sd=day;day=k;const bb=has?burned(x).v:null;day=sd;rows.push({k,e,b:bb})}
+ const wm=Math.max(1,...rows.map(r=>Math.max(r.e,r.b||0)));
+ let netSum=0,n=0;
+ rows.forEach(r=>{const el=document.createElement("div");el.className="wk";
+  const a=document.createElement("div");a.textContent=parseDay(r.k).toLocaleDateString(undefined,{weekday:"short"});
+  const bb=document.createElement("div");bb.className="bb";const i1=document.createElement("i");i1.style.width=(r.e/wm*100)+"%";const i2=document.createElement("i");i2.style.width=((r.b||0)/wm*100)+"%";bb.append(i1,i2);
+  const rr=document.createElement("div");rr.className="r";
+  if(r.e&&r.b){const net=r.e-r.b;netSum+=net;n++;rr.textContent=(net>0?"+":"−")+fmt(Math.abs(net))}else rr.textContent=r.e?fmt(r.e):"—";
+  el.append(a,bb,rr);wr.append(el)});
+ $("weekHead").textContent=n?`${netSum<=0?fmt(-netSum)+" kcal under":fmt(netSum)+" kcal over"} what you burned this week`:"Last 7 days";
+ /* goals */
+ if(t){$("tgKcal").textContent=fmt(t.kcal);$("tgProt").textContent=fmt(t.prot)+"g";$("tgEta").textContent=t.eta?t.eta+" wk":"—";$("tgEtaL").textContent=t.eta?"To goal weight at this pace":"To goal weight";
+  $("tgNoteP").textContent=`Resting burn about ${fmt(t.bmr)} kcal, typical day about ${fmt(t.tdee)} kcal. Targets use Mifflin-St Jeor times an activity factor and never go below 1,200 kcal.`}
+}
+function row(name,meta,right,onDel){
+ const li=document.createElement("li");const a=document.createElement("div");const n=document.createElement("div");n.className="n";n.textContent=name;const m=document.createElement("div");m.className="m";m.textContent=meta;a.append(n,m);
+ const k=document.createElement("div");k.className="kc";k.textContent=right;
+ const b=document.createElement("button");b.type="button";b.setAttribute("aria-label","Remove "+name);b.textContent="×";b.onclick=onDel;
+ li.append(a,k,b);return li;
+}
+function fillGoals(){const p=profile;const set=(id,v)=>{if(v!=null&&v!=="")$(id).value=v};
+ set("gType",p.type);set("gPace",p.pace);set("gSex",p.sex);set("gAge",p.age);set("gHt",p.ht);set("gWt",p.wt);set("gGoalWt",p.goalWt);set("gDays",p.days);set("gNote",p.note)}
+
+/* ---------- local storage (this phone only) ---------- */
+const KEY="fuel-v1",SKEY="fuel-settings";
+let settings={};
+function loadAll(){try{const j=JSON.parse(localStorage.getItem(KEY)||"null");if(j){profile=j.profile||{};Object.assign(days,j.days||{})}}catch(e){}
+ try{settings=JSON.parse(localStorage.getItem(SKEY)||"{}")||{}}catch(e){settings={}}}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify({v:1,profile,days}))}catch(e){status("Couldn't save: storage is full or blocked.")}}
+function saveSettings(){try{localStorage.setItem(SKEY,JSON.stringify(settings))}catch(e){}}
+function save(){persist()}
+function saveProfile(){persist()}
+
+/* ---------- Oura (client-side OAuth, no server) ---------- */
+const REDIRECT=location.origin+location.pathname.replace(/index\.html$/,"");
+const ouraOk=()=>!!settings.ouraToken&&(settings.ouraExp||0)>Date.now();
+function ouraConnect(){
+ const id=($("ouraId").value||"").trim();if(!id){$("ouraState").textContent="Paste your Oura client ID first.";return}
+ settings.ouraId=id;settings.ouraStateTok=Math.random().toString(36).slice(2)+Date.now().toString(36);saveSettings();
+ const q=new URLSearchParams({response_type:"token",client_id:id,redirect_uri:REDIRECT,scope:"personal daily workout",state:settings.ouraStateTok});
+ location.href="https://cloud.ouraring.com/oauth/authorize?"+q;
+}
+function takeToken(token,expiresIn){settings.ouraToken=token;settings.ouraExp=Date.now()+(+expiresIn||2592000)*1000;delete settings.ouraStateTok;saveSettings()}
+/* Returns true if the page was opened by Oura's redirect. */
+function handleOuraRedirect(){
+ if(!location.hash||!/access_token=|error=/.test(location.hash))return false;
+ const p=new URLSearchParams(location.hash.slice(1));history.replaceState(null,"",location.pathname);
+ if(p.get("error")){status("Oura sign-in failed: "+p.get("error"));return true}
+ const tok=p.get("access_token"),exp=p.get("expires_in")||"2592000";if(!tok)return true;
+ if(settings.ouraStateTok&&p.get("state")===settings.ouraStateTok){takeToken(tok,exp);status("Oura connected.");return true}
+ // Landed in a different storage context (Safari instead of the home-screen app): hand the code over by copy/paste.
+ $("cvCode").value=tok+"."+exp;$("codeView").classList.add("on");return true;
+}
+async function ouraGet(path,params){
+ let r;
+ try{r=await fetch("https://api.ouraring.com/v2/usercollection/"+path+(params?"?"+new URLSearchParams(params):""),{headers:{Authorization:"Bearer "+settings.ouraToken}})}
+ catch(e){throw{code:"network",message:"Oura blocked the request from the web app, or you're offline. If you're online, tell Claude: Oura needs the proxy fix."}}
+ if(r.status===401){delete settings.ouraToken;saveSettings();renderSettings();throw{code:"expired",message:"Your Oura sign-in expired. Tap Connect Oura in Settings."}}
+ if(r.status===403)throw{code:"forbidden",message:"Oura refused access. API access needs an active Oura Membership, and the daily/workout scopes."};
+ if(!r.ok)throw{code:"http",message:"Oura request failed ("+r.status+")."};
+ return r.json();
+}
+async function ouraDay(d){
+ const range={start_date:addDays(d,-1),end_date:addDays(d,1)};
+ const names=["daily_sleep","daily_readiness","daily_stress","daily_activity","workout"];
+ const out=await Promise.allSettled(names.map(n=>ouraGet(n,range)));
+ const res={},errs={};out.forEach((o,i)=>o.status==="fulfilled"?res[names[i]]=o.value:errs[names[i]]=o.reason);
+ if(!Object.keys(res).length)throw Object.values(errs)[0];
+ const pick=n=>(res[n]?.data||[]).find(x=>x.day===d)||null;const mins=s=>typeof s==="number"?Math.round(s/60):null;
+ const sl=pick("daily_sleep"),rd=pick("daily_readiness"),st=pick("daily_stress"),ac=pick("daily_activity");
+ return{sleepScore:sl?.score??null,readiness:rd?.score??null,stressHighMin:mins(st?.stress_high),recoveryMin:mins(st?.recovery_high),stressSummary:st?.day_summary??null,
+  steps:ac?.steps??null,activeCal:ac?.active_calories??null,totalCal:ac?.total_calories??null,
+  workouts:(res.workout?.data||[]).filter(w=>w.day===d).map(w=>({name:String(w.activity||"Workout").replace(/_/g," ").replace(/^\w/,c=>c.toUpperCase()),
+   minutes:w.start_datetime&&w.end_datetime?Math.round((Date.parse(w.end_datetime)-Date.parse(w.start_datetime))/60000):null,kcal:typeof w.calories==="number"?Math.round(w.calories):null})),
+  missing:Object.keys(errs)};
+}
+async function sync(quiet){
+ if(!ouraOk()){if(!quiet)$("ouraErr").textContent=settings.ouraToken?"Your Oura sign-in expired. Tap Connect Oura in Settings.":"Connect Oura in Settings first, or enter numbers by hand.";return}
+ const btn=$("syncBtn");btn.disabled=true;btn.textContent="Syncing…";$("ouraErr").textContent="";const d=day;
+ try{const j=await ouraDay(d);const dd=days[d]||(days[d]=blank());
+  const keepK=["sleepScore","readiness","stressHighMin","recoveryMin","stressSummary","steps","activeCal","totalCal"];const o={};keepK.forEach(k=>o[k]=j[k]??null);
+  dd.oura={...o,syncedAt:Date.now()};
+  dd.workouts=dd.workouts.filter(w=>w.src!=="oura").concat(j.workouts.map(w=>({id:uid(),name:w.name,min:w.minutes,kcal:w.kcal,src:"oura"})));
+  persist();render();
+  if(j.missing.length)$("ouraErr").textContent="Oura didn't return "+j.missing.join(", ")+".";
+  if(!profile.wt&&!profile.age)prefill();
+ }catch(e){if(!quiet||e.code==="expired"||e.code==="network")$("ouraErr").textContent=e.message||"Oura sync failed."}
+ finally{btn.disabled=false;btn.textContent="Sync Oura"}
+}
+$("syncBtn").onclick=()=>sync(false);
+async function prefill(){try{const i=await ouraGet("personal_info");const p={...profile};
+ if(i.age)p.age=i.age;if(i.weight)p.wt=Math.round(i.weight*2.2046);if(i.height)p.ht=Math.round(i.height*39.37);if(i.biological_sex)p.sex=i.biological_sex==="male"?"m":"f";
+ profile=p;persist();fillGoals();render()}catch(e){}}
+
+/* ---------- Anthropic (direct from the phone, your own key) ---------- */
+async function askJSON(prompt,model,maxTokens){
+ if(!settings.aiKey)throw{code:"nokey",message:"Add an Anthropic key in Settings."};
+ let r;try{r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"x-api-key":settings.aiKey,"anthropic-version":"2023-06-01","content-type":"application/json","anthropic-dangerous-direct-browser-access":"true"},
+  body:JSON.stringify({model,max_tokens:maxTokens,messages:[{role:"user",content:prompt}]})})}catch(e){throw{code:"network",message:"Couldn't reach Anthropic. Check your connection."}}
+ const j=await r.json().catch(()=>({}));if(!r.ok)throw{code:"http",message:(j.error&&j.error.message)||("AI request failed ("+r.status+")")};
+ const t=(j.content||[]).filter(c=>c.type==="text").map(c=>c.text).join("");const a=t.indexOf("{"),b=t.lastIndexOf("}");
+ if(a<0||b<a)throw{code:"nojson",message:"Couldn't read the AI's answer. Try again."};return JSON.parse(t.slice(a,b+1));
+}
+
+/* ---------- food ---------- */
+$("foodForm").addEventListener("submit",async e=>{e.preventDefault();
+ const txt=$("foodTxt").value.trim();const kc=num($("foodKcal").value);if(!txt&&kc==null)return;const dd=cur();
+ if(kc!=null){dd.foods.push({id:uid(),name:txt||"Food",kcal:kc,p:null,c:null,f:null});done();return}
+ if(!settings.aiKey){status("Type the calories in the kcal box, or add an Anthropic key in Settings for estimates.");return}
+ const btn=$("foodBtn");btn.disabled=true;btn.textContent="Estimating…";
+ try{const r=await askJSON(`You are a nutrition estimator. Estimate calories and macros for what a person ate: """${txt}"""
+Use typical US portion sizes when unstated. Split into separate items if there are several.
+Return only JSON: {"items":[{"name":"short name with portion","kcal":number,"protein":number,"carbs":number,"fat":number}]}. Grams for macros. Whole numbers.`,"claude-haiku-5-5",800);
+  const items=(r.items||[]).slice(0,20);if(!items.length)throw{message:"Couldn't estimate that. Add the kcal or rephrase."};
+  items.forEach(it=>dd.foods.push({id:uid(),name:String(it.name||txt).slice(0,80),kcal:Math.max(0,Math.round(+it.kcal||0)),p:Math.round(+it.protein||0),c:Math.round(+it.carbs||0),f:Math.round(+it.fat||0),est:true}));done();
+ }catch(err){status(err.message||"Couldn't estimate that.")}
+ finally{btn.disabled=false;btn.textContent="Add"}
+ function done(){$("foodTxt").value="";$("foodKcal").value="";status("");persist();render()}
+});
+
+/* ---------- workouts / goals / manual ---------- */
+$("woForm").addEventListener("submit",e=>{e.preventDefault();const n=$("woName").value.trim();if(!n)return;
+ cur().workouts.push({id:uid(),name:n.slice(0,80),min:num($("woMin").value),kcal:num($("woKcal").value),src:"me"});
+ $("woName").value="";$("woMin").value="";$("woKcal").value="";persist();render()});
+$("goalForm").addEventListener("submit",e=>{e.preventDefault();
+ profile={...profile,type:$("gType").value,pace:$("gPace").value,sex:$("gSex").value,age:num($("gAge").value),ht:num($("gHt").value),wt:num($("gWt").value),goalWt:num($("gGoalWt").value),days:num($("gDays").value),note:$("gNote").value.trim().slice(0,200)};
+ persist();render();status(bmr(profile)?"Goals saved.":"Saved. Add age, height and weight to get calorie targets.")});
+$("manualBtn").onclick=()=>{const f=$("manualForm");f.classList.toggle("on");const o=cur().oura;
+ $("mfSleep").value=o.sleepScore??"";$("mfReady").value=o.readiness??"";$("mfStress").value=o.stressHighMin??"";$("mfSteps").value=o.steps??"";$("mfTotal").value=o.totalCal??""};
+$("manualForm").addEventListener("submit",e=>{e.preventDefault();const dd=cur();
+ dd.oura={...dd.oura,sleepScore:num($("mfSleep").value),readiness:num($("mfReady").value),stressHighMin:num($("mfStress").value),steps:num($("mfSteps").value),totalCal:num($("mfTotal").value),manual:true};
+ $("manualForm").classList.remove("on");persist();render()});
+
+/* ---------- coach ---------- */
+$("coachBtn").onclick=async()=>{
+ const btn=$("coachBtn");btn.disabled=true;btn.textContent="Thinking…";
+ const dd=cur();const t=targets(profile);const b=burned(dd);
+ const hist=[];for(let i=1;i<=6;i++){const k=addDays(day,-i);const x=days[k];if(x)hist.push({day:k,eaten:Math.round(sum(x.foods,"kcal")),protein:Math.round(sum(x.foods,"p")),sleep:x.oura?.sleepScore??null,readiness:x.oura?.readiness??null,workouts:x.workouts.map(w=>w.name)})}
+ const now=new Date();
+ const data={date:day,localTime:day===ymd(now)?now.toLocaleTimeString([], {hour:"numeric",minute:"2-digit"}):"end of day",goal:profile,targets:t&&{calories:Math.round(t.kcal),protein:Math.round(t.prot),maintenance:Math.round(t.tdee)},
+  today:{eaten:Math.round(sum(dd.foods,"kcal")),protein:Math.round(sum(dd.foods,"p")),carbs:Math.round(sum(dd.foods,"c")),fat:Math.round(sum(dd.foods,"f")),foods:dd.foods.map(f=>f.name+" ("+Math.round(f.kcal)+")"),burned:b.v&&Math.round(b.v),burnSource:b.how,oura:dd.oura,workouts:dd.workouts.map(w=>({name:w.name,min:w.min,kcal:w.kcal}))},recentDays:hist};
+ try{const r=await askJSON(`You are a supportive, direct fitness coach. Using this person's data, tell them what to do for the rest of the day to move toward their goal.
+Rules: 3 to 5 actions. Be concrete (foods with rough protein/kcal, training intensity, sleep timing). Base training intensity on readiness, sleep and stress. Never suggest eating under 1,200 kcal a day, skipping meals to compensate, or exercising to "burn off" food. If data is missing, say what to log. Plain, warm, no hype.
+Return only JSON: {"headline":"one short sentence summary","actions":[{"title":"short","detail":"one or two sentences"}]}
+
+DATA:
+${JSON.stringify(data)}`,"claude-sonnet-5-5",1200);
+  $("coachHead").textContent=String(r.headline||"Today's plan").slice(0,160);
+  const ol=$("coachList");ol.replaceChildren();
+  (r.actions||[]).slice(0,6).forEach(a=>{const li=document.createElement("li");const bb=document.createElement("b");bb.textContent=String(a.title||"");li.append(bb,document.createTextNode(String(a.detail||"")));ol.append(li)});
+  $("coachNote").textContent="Made "+now.toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})+" · guidance only, not medical advice.";
+ }catch(e){$("coachHead").textContent=e.code==="nokey"?"Add an Anthropic key in Settings to use the coach":"Couldn't make a plan right now";$("coachList").replaceChildren();if(e.message&&e.code!=="nokey")status(e.message)}
+ finally{btn.disabled=false;btn.textContent="Get today's plan"}
+};
+
+/* ---------- settings ---------- */
+function renderSettings(){
+ $("redirUri").textContent=REDIRECT;$("ouraId").value=settings.ouraId||"";
+ const ok=ouraOk();$("ouraConnect").textContent=settings.ouraToken?"Reconnect Oura":"Connect Oura";$("ouraDisconnect").hidden=!settings.ouraToken;
+ $("ouraState").textContent=ok?"Connected until "+new Date(settings.ouraExp).toLocaleDateString(undefined,{month:"short",day:"numeric"}):settings.ouraToken?"Expired":"Not connected";
+ $("ouraState").className=ok?"ok":"note";
+ $("aiRemove").hidden=!settings.aiKey;$("aiState").textContent=settings.aiKey?"Key saved":"";$("aiKey").placeholder=settings.aiKey?"Saved. Paste a new one to replace":"sk-ant-…";
+ const standalone=navigator.standalone===true||matchMedia("(display-mode: standalone)").matches;
+ $("installHint").textContent=standalone?"":"Tip: in Safari, tap Share → Add to Home Screen to use Fuel like an app. Your log is kept separately for the home-screen app, so set it up there.";
+}
+$("ouraConnect").onclick=ouraConnect;
+$("ouraDisconnect").onclick=()=>{delete settings.ouraToken;delete settings.ouraExp;saveSettings();renderSettings()};
+$("ouraId").addEventListener("change",()=>{settings.ouraId=$("ouraId").value.trim();saveSettings()});
+$("showPaste").onclick=()=>{$("pasteBox").style.display="block";$("showPaste").hidden=true;$("ouraPaste").focus()};
+$("ouraPasteBtn").onclick=()=>{const v=$("ouraPaste").value.trim();const m=v.match(/^(.+)\.(\d+)$/);
+ if(!v){return}takeToken(m?m[1]:v,m?m[2]:2592000);$("ouraPaste").value="";$("pasteBox").style.display="none";$("showPaste").hidden=false;renderSettings();status("Oura connected.");sync(false)};
+$("aiSave").onclick=()=>{const k=$("aiKey").value.trim();if(!k)return;settings.aiKey=k;saveSettings();$("aiKey").value="";renderSettings()};
+$("aiRemove").onclick=()=>{delete settings.aiKey;saveSettings();renderSettings()};
+$("exportBtn").onclick=async()=>{const txt=JSON.stringify({fuelBackup:1,profile,days});$("backupTxt").value=txt;
+ try{await navigator.clipboard.writeText(txt);status("Backup copied. Paste it into a note to keep it.")}catch(e){$("backupTxt").select();status("Select the text in the box and copy it.")}};
+$("importBtn").onclick=()=>{try{const j=JSON.parse($("backupTxt").value);if(!j.fuelBackup||!j.days)throw 0;
+ profile=j.profile||{};for(const k of Object.keys(days))delete days[k];Object.assign(days,j.days);persist();fillGoals();render();status("Backup restored.")}catch(e){status("That doesn't look like a Fuel backup.")}};
+$("cvCopy").onclick=async()=>{try{await navigator.clipboard.writeText($("cvCode").value);$("cvCopy").textContent="Copied. Now open Fuel from your home screen"}catch(e){$("cvCode").select()}};
+
+/* ---------- nav + boot ---------- */
+$("prev").onclick=()=>{day=addDays(day,-1);render()};
+$("next").onclick=()=>{const t=ymd(new Date());if(day<t){day=addDays(day,1);render()}};
+function boot(){
+ loadAll();fillGoals();
+ const redirected=handleOuraRedirect();
+ renderSettings();render();
+ $("saveNote").textContent="Your log is stored on this phone only. Back it up from Settings now and then.";
+ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+ const o=cur().oura||{};if(ouraOk()&&(redirected||!o.syncedAt||Date.now()-o.syncedAt>30*60e3))sync(!redirected);
+ document.addEventListener("visibilitychange",()=>{if(document.visibilityState!=="visible")return;const t=ymd(new Date());if(day<t&&day===addDays(t,-1)){day=t}render();const oo=cur().oura||{};if(ouraOk()&&(!oo.syncedAt||Date.now()-oo.syncedAt>30*60e3))sync(true)});
+ if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+boot();
+}
+</script>
+</body>
+</html>
